@@ -1,0 +1,8 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.stock-tracker" path="/org/gnome/shell/extensions/stock-tracker/">
+    <key name="symbols" type="s"><default>'AAPL, TSLA, NVDA'</default></key>
+    <key name="minutes" type="i"><range min="1" max="60"/><default>5</default></key>
+    <key name="transparency" type="i"><range min="0" max="100"/><default>50</default></key>
+    <key name="position" type="(sii)"><default>('', 32, 64)</default></key>
+  </schema>
+</schemalist>

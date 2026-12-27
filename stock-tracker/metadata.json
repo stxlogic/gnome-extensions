@@ -1,0 +1,8 @@
+{
+  "uuid": "stock-tracker@local",
+  "name": "Stock Tracker",
+  "description": "Follow stocks on the desktop using anonymous Yahoo Finance requests. Quotes may be delayed.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.stock-tracker",
+  "version": 2
+}
