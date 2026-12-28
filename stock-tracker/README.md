@@ -2,7 +2,7 @@
 
 Drag the quote table to move the widget. It remembers the monitor and position across sessions. If that monitor is disconnected, the widget uses the primary display until it returns. Right-click the widget and choose **Preferences** to edit the watchlist, refresh interval, or background transparency.
 
-The extension sends up to 12 distinct symbols directly to Yahoo Finance's unofficial chart endpoint without an account or API key. Quotes may be delayed or unavailable. “Checked” shows the last refresh attempt. Each row shows the market timestamp.
+The extension sends up to 12 distinct symbols directly to Yahoo Finance's unofficial chart endpoint without an account or API key. Quotes may be delayed or unavailable. “Checked” shows the last refresh attempt. Price, Day and Quote time reflect regular trading. After hours shows the percentage change from the regular close to the latest available post-market minute close, or — when no matching data is available.
 
 ## First install
 

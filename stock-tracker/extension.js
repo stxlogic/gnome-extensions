@@ -9,6 +9,28 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
 
+function showChange(label, change) {
+    const arrow = change > 0 ? '▲' : change < 0 ? '▼' : '•';
+    label.text = Number.isFinite(change) ? `${arrow} ${Math.abs(change).toFixed(2)}%` : '—';
+    label.style = change > 0 ? 'color: #57e389;' : change < 0 ? 'color: #ff7b63;' : null;
+}
+
+function afterHoursChange(chart) {
+    const {regularMarketPrice, regularMarketTime, currentTradingPeriod} = chart.meta;
+    const post = currentTradingPeriod?.post;
+    const closes = chart.indicators?.quote?.[0]?.close;
+    if (!post || !closes || regularMarketPrice <= 0 ||
+        !(regularMarketTime >= currentTradingPeriod.regular?.start && regularMarketTime <= post.start))
+        return null;
+
+    for (let i = (chart.timestamp?.length ?? 0) - 1; i >= 0; i--) {
+        const time = chart.timestamp[i];
+        if (time >= post.start && time < post.end && Number.isFinite(closes[i]))
+            return (closes[i] / regularMarketPrice - 1) * 100;
+    }
+    return null;
+}
+
 export default class StockTracker extends Extension {
     enable() {
         this._settings = this.getSettings();
@@ -157,7 +179,7 @@ export default class StockTracker extends Extension {
         this._quotes.destroy_all_children();
         const symbols = this._settings.get_string('symbols').toUpperCase()
             .split(/[,\s]+/).filter(s => /^[A-Z0-9^][A-Z0-9.=^-]{0,19}$/.test(s));
-        const columns = ['Symbol', 'Price', 'Day', 'Quote time'].map(title => {
+        const columns = ['Symbol', 'Price', 'Day', 'After hours', 'Quote time'].map(title => {
             const column = new St.BoxLayout({
                 orientation: Clutter.Orientation.VERTICAL,
                 style: 'spacing: 9px;',
@@ -167,7 +189,7 @@ export default class StockTracker extends Extension {
             return column;
         });
         this._rows = [...new Set(symbols)].slice(0, 12).map(symbol => {
-            const [, priceLabel, changeLabel, timeLabel] = columns.map((column, index) => {
+            const [, priceLabel, changeLabel, afterHoursLabel, timeLabel] = columns.map((column, index) => {
                 const cell = new St.Label({
                     text: index === 0 ? symbol : '—',
                     x_align: index === 0 ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
@@ -175,7 +197,7 @@ export default class StockTracker extends Extension {
                 column.add_child(cell);
                 return cell;
             });
-            return {symbol, priceLabel, changeLabel, timeLabel};
+            return {symbol, priceLabel, changeLabel, afterHoursLabel, timeLabel};
         });
         this._quotes.visible = this._rows.length > 0;
         this._status.text = 'Add symbols in Preferences';
@@ -206,7 +228,7 @@ export default class StockTracker extends Extension {
 
     async _quote(row, request) {
         const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
-            encodeURIComponent(row.symbol) + '?interval=1d&range=1d';
+            encodeURIComponent(row.symbol) + '?interval=1m&range=1d&includePrePost=true';
         try {
             const message = Soup.Message.new('GET', url);
             const bytes = await this._session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, request);
@@ -214,23 +236,24 @@ export default class StockTracker extends Extension {
                 return;
             if (message.status_code !== 200)
                 throw new Error('Quote unavailable');
-            const {regularMarketPrice: price, chartPreviousClose: close, currency, regularMarketTime} =
-                JSON.parse(new TextDecoder().decode(bytes.get_data())).chart.result[0].meta;
+            const chart = JSON.parse(new TextDecoder().decode(bytes.get_data())).chart.result[0];
+            const {regularMarketPrice: price, currency, regularMarketTime} = chart.meta;
+            const close = chart.meta.previousClose ?? chart.meta.chartPreviousClose;
             if (!Number.isFinite(price) || !Number.isFinite(close) || close <= 0)
                 throw new Error('Invalid quote');
             const change = (price / close - 1) * 100;
-            const arrow = change > 0 ? '▲' : change < 0 ? '▼' : '•';
             const time = GLib.DateTime.new_from_unix_local(regularMarketTime).format('%b %d %H:%M');
             row.priceLabel.text = `${price.toFixed(2)} ${currency}`;
-            row.changeLabel.text = `${arrow} ${Math.abs(change).toFixed(2)}%`;
+            showChange(row.changeLabel, change);
+            showChange(row.afterHoursLabel, afterHoursChange(chart));
             row.timeLabel.text = time;
-            row.changeLabel.style = change > 0 ? 'color: #57e389;' : change < 0 ? 'color: #ff7b63;' : null;
         } catch {
             if (request.is_cancelled())
                 return;
             row.priceLabel.text = 'Unavailable';
-            row.changeLabel.text = row.timeLabel.text = '—';
-            row.changeLabel.style = null;
+            showChange(row.changeLabel, null);
+            showChange(row.afterHoursLabel, null);
+            row.timeLabel.text = '—';
         }
     }
 }
