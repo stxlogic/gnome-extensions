@@ -1,0 +1,8 @@
+{
+  "uuid": "weather-tracker@local",
+  "name": "Weather Tracker",
+  "description": "Show current US weather observations from the National Weather Service.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.weather-tracker",
+  "version": 1
+}
