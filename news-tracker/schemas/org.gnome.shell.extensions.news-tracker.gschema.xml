@@ -1,0 +1,17 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.news-tracker" path="/org/gnome/shell/extensions/news-tracker/">
+    <key name="panel" type="b"><default>false</default></key>
+    <key name="feeds" type="s"><default>'https://feeds.bbci.co.uk/news/world/rss.xml'</default></key>
+    <key name="minutes" type="i"><range min="1" max="60"/><default>15</default></key>
+    <key name="transparency" type="i"><range min="0" max="100"/><default>50</default></key>
+    <key name="position" type="(sii)"><default>('', 32, 340)</default></key>
+    <key name="thumbnails" type="b"><default>true</default></key>
+    <key name="ages" type="b"><default>true</default></key>
+    <key name="summaries" type="b"><default>true</default></key>
+    <key name="tracking" type="b"><default>true</default></key>
+    <key name="newest" type="b"><default>true</default></key>
+    <key name="maximum" type="i"><range min="1" max="50"/><default>50</default></key>
+    <key name="visible" type="i"><range min="1" max="10"/><default>6</default></key>
+    <key name="history" type="as"><default>[]</default></key>
+  </schema>
+</schemalist>

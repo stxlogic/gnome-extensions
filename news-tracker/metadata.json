@@ -1,0 +1,8 @@
+{
+  "uuid": "news-tracker@local",
+  "name": "News Tracker",
+  "description": "Show clickable headlines from RSS and Atom feeds on the desktop or in the top panel.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.news-tracker",
+  "version": 1
+}
