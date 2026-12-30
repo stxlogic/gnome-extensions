@@ -41,8 +41,6 @@ Update this table when changing requests in [Stock](stock-tracker/extension.js),
 
 ## Install or update
 
-**Upgrading from an `@local` installation?** Disable the old copy of each tracker you are upgrading before enabling its replacement. For example, run `gnome-extensions disable stock-tracker@local`. The new `@stxlogic.com` copies share the old settings, but GNOME treats them as separate extensions and can run both at once.
-
 From the repository root, run the installer with the directory names you want. For example, to install Weather and News together, run
 
 ```sh
@@ -52,6 +50,10 @@ From the repository root, run the installer with the directory names you want. F
 Run `./install.sh` without arguments to install all three. The script uses `glib-compile-schemas` and `gnome-extensions` to validate settings, rebuild each ZIP, and replace the installed copy for your user.
 
 Sign out and back in, then enable new trackers in **Extensions**. Right-click a desktop widget to open **Preferences**. Turn on **Show in top panel** to move it there. Turn it off to return to the saved desktop position.
+
+## Roadmap
+
+- [ ] **Resizable desktop widgets** — Let users drag edges and corners to resize News, Weather, and Stock Tracker. Show resize cursors, enforce minimum dimensions, remember each widget’s size across sessions, and restore the default size by double-clicking a corner. Keep panel mode unchanged.
 
 ## Development
 
