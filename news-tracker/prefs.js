@@ -1,8 +1,13 @@
+import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 export default class NewsPreferences extends ExtensionPreferences {
+    /**
+     * Builds the tracker’s preferences and binds its controls to GSettings.
+     * @param {Adw.PreferencesWindow} window The preferences window supplied by GNOME.
+     */
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const page = new Adw.PreferencesPage();
@@ -33,10 +38,17 @@ export default class NewsPreferences extends ExtensionPreferences {
         });
         settings.bind('panel', panel, 'active', Gio.SettingsBindFlags.DEFAULT);
         placement.add(panel);
+        const position = new Adw.ComboRow({
+            title: 'Panel position',
+            model: Gtk.StringList.new(['Left', 'Center', 'Right']),
+        });
+        settings.bind('panel-position', position, 'selected', Gio.SettingsBindFlags.NO_SENSITIVITY);
+        settings.bind('panel', position, 'sensitive', Gio.SettingsBindFlags.GET);
+        placement.add(position);
 
         const transparency = Adw.SpinRow.new_with_range(0, 100, 5);
         transparency.title = 'Background transparency (%)';
-        transparency.subtitle = '0% is solid black. 100% is fully transparent.';
+        transparency.subtitle = '0% is fully opaque. 100% is fully transparent.';
         settings.bind('transparency', transparency, 'value', Gio.SettingsBindFlags.DEFAULT);
         placement.add(transparency);
 
@@ -51,7 +63,7 @@ export default class NewsPreferences extends ExtensionPreferences {
         for (const [key, title] of [
             ['thumbnails', 'Show thumbnails'],
             ['ages', 'Show publication age'],
-            ['summaries', 'Show hover summaries'],
+            ['summaries', 'Expand summaries on click'],
             ['tracking', 'Track read articles'],
             ['newest', 'Newest first'],
         ]) {

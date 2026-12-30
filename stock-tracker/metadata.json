@@ -1,7 +1,8 @@
 {
-  "uuid": "stock-tracker@local",
+  "uuid": "stock-tracker@stxlogic.com",
   "name": "Stock Tracker",
-  "description": "Follow stocks on the desktop using anonymous Yahoo Finance requests. Quotes may be delayed.",
+  "description": "Follow stocks on the desktop or top panel using anonymous Yahoo Finance requests. Quotes may be delayed.",
+  "url": "https://github.com/stxlogic/gnome-extensions",
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.stock-tracker",
   "version": 2

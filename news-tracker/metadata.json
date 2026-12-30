@@ -1,7 +1,8 @@
 {
-  "uuid": "news-tracker@local",
+  "uuid": "news-tracker@stxlogic.com",
   "name": "News Tracker",
   "description": "Show clickable headlines from RSS and Atom feeds on the desktop or in the top panel.",
+  "url": "https://github.com/stxlogic/gnome-extensions",
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.news-tracker",
   "version": 1

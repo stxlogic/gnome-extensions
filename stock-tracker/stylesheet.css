@@ -1,0 +1,32 @@
+.stock-tracker-refresh {
+    padding: 8px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.stock-tracker-refresh:hover,
+.stock-tracker-refresh:focus {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.stock-tracker-refresh:focus {
+    box-shadow: inset 0 0 0 2px #99c1f1;
+}
+
+.stock-light .stock-tracker-refresh {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.stock-light .stock-tracker-refresh:hover,
+.stock-light .stock-tracker-refresh:focus {
+    background-color: rgba(0, 0, 0, 0.16);
+}
+
+.stock-popup {
+    padding: 8px 12px;
+}
+
+.stock-gain { color: #57e389; }
+.stock-loss { color: #ff7b63; }
+.stock-light .stock-gain { color: #126438; }
+.stock-light .stock-loss { color: #a51d2d; }

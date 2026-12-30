@@ -1,7 +1,8 @@
 {
-  "uuid": "weather-tracker@local",
+  "uuid": "weather-tracker@stxlogic.com",
   "name": "Weather Tracker",
-  "description": "Show current US weather observations from the National Weather Service.",
+  "description": "Show worldwide weather, hourly and seven-day forecasts, and US alerts on the desktop or top panel.",
+  "url": "https://github.com/stxlogic/gnome-extensions",
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.weather-tracker",
   "version": 1
