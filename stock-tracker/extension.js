@@ -113,6 +113,7 @@ export default class StockTracker extends Extension {
         this._indicator = null;
         this._menu?.destroy();
         this._menu = null;
+        this._desktop?.disconnectObject(this._widget);
         this._desktop?.destroy();
         this._desktop = null;
     }
@@ -142,11 +143,11 @@ export default class StockTracker extends Extension {
         Main.layoutManager._backgroundGroup.add_child(this._desktop);
         this._restorePosition();
         Main.layoutManager.connectObject('monitors-changed', () => this._restorePosition(), this._desktop);
-        this._desktop.connect('notify::allocation', () => {
+        this._desktop.connectObject('notify::allocation', () => {
             if (!this._grab)
                 this._restorePosition();
-        });
-        this._desktop.connect('button-press-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-press-event', (_actor, event) => {
             if (event.get_button() === Clutter.BUTTON_SECONDARY) {
                 const [x, y] = event.get_coords();
                 Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
@@ -160,15 +161,15 @@ export default class StockTracker extends Extension {
             this._offset = [x - this._desktop.x, y - this._desktop.y];
             this._grab = global.stage.grab(this._desktop);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('motion-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('motion-event', (_actor, event) => {
             if (!this._grab)
                 return Clutter.EVENT_PROPAGATE;
             const [x, y] = event.get_coords();
             this._move(x - this._offset[0], y - this._offset[1]);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('button-release-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-release-event', (_actor, event) => {
             if (event.get_button() !== 1)
                 return Clutter.EVENT_PROPAGATE;
             if (this._grab) {
@@ -177,7 +178,7 @@ export default class StockTracker extends Extension {
             }
             this._grab = null;
             return Clutter.EVENT_STOP;
-        });
+        }, this._widget);
     }
 
     /**
@@ -217,7 +218,7 @@ export default class StockTracker extends Extension {
             label.hide();
         };
 
-        button.connect('notify::hover', () => {
+        button.connectObject('notify::hover', () => {
             hide();
             if (!button.hover || button.menu.isOpen)
                 return;
@@ -234,13 +235,13 @@ export default class StockTracker extends Extension {
                 }
                 return GLib.SOURCE_REMOVE;
             });
-        });
-        button.menu.connect('open-state-changed', hide);
-        button.connect('notify::mapped', hide);
-        button.connect('destroy', () => {
+        }, label);
+        button.menu.connectObject('open-state-changed', hide, label);
+        button.connectObject('notify::mapped', hide, label);
+        button.connectObject('destroy', () => {
             hide();
             label.destroy();
-        });
+        }, label);
     }
 
     /**
@@ -342,10 +343,16 @@ export default class StockTracker extends Extension {
         this._settings.disconnect(this._changed);
         this._session.abort();
         this._removeDisplay();
+        this._quotes.destroy();
+        this._status.destroy();
         this._widget.destroy();
         this._appearance = null;
-        this._widget = this._quotes = this._status = this._rows = null;
-        this._session = this._settings = null;
+        this._widget = null;
+        this._quotes = null;
+        this._status = null;
+        this._rows = null;
+        this._session = null;
+        this._settings = null;
     }
 
     /**

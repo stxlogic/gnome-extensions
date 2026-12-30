@@ -44,6 +44,18 @@ Every new extension follows the shared Stock Tracker, Weather Tracker and News T
 - Add the slug to the root `install.sh` default list, accepted names and usage text. Include each extra runtime module and bundled icon via `--extra-source` in both installer and README build commands. Document `./install.sh <slug>` and the no-argument install for all extensions.
 - Link each tracker from the root README. Include a per-extension README covering both modes, installation, registration, enabling, settings, troubleshooting, removal and rebuilding. Document signing out and back in after installing changed code.
 - Run available project checks. From the extension directory run `glib-compile-schemas --strict --dry-run schemas` when schemas exist, then `gnome-extensions pack --force .` with the same extra sources as the installer. Include the rebuilt `<uuid>.shell-extension.zip` and verify its contents.
+- Run `shexli` on each rebuilt upload ZIP. Use a virtual environment outside the extension directory. From the extension directory, run the following in Bash.
+
+  ```bash
+  venv_dir=$(mktemp -d) &&
+    virtualenv "$venv_dir" &&
+    . "$venv_dir/bin/activate" &&
+    python -m pip install -U shexli &&
+    uuid=$(python -c 'import json; print(json.load(open("metadata.json"))["uuid"])') &&
+    shexli "$uuid.shell-extension.zip"
+  ```
+
+- Read the findings even when the exit code is zero. Fix confirmed issues, rebuild and rerun the ZIP check. Report final error and warning counts per package. For `EGO-P-007`, check whether a separate GJS process loads the flagged modules. For News Tracker, verify the subprocess calls in `extension.js` and run `gjs -m reader.js 5 false` from the extracted ZIP. Keep required worker files and explain any verified false positives.
 - In a test Shell session check enable, disable and re-enable for duplicate actors or handlers. Switch between desktop and all three panel positions. Check the tooltip, both Preferences actions, live light/dark changes, keyboard focus and transparency extremes in both modes. Check desktop stacking, drag and release, monitor disconnect and return, and persistence. Report which checks ran and any untested runtime behavior.
 
 ## Before submitting to extensions.gnome.org

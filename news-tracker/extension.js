@@ -83,6 +83,7 @@ export default class NewsTracker extends Extension {
         this._indicator = null;
         this._menu?.destroy();
         this._menu = null;
+        this._desktop?.disconnectObject(this._widget);
         this._desktop?.destroy();
         this._desktop = null;
     }
@@ -112,11 +113,11 @@ export default class NewsTracker extends Extension {
         Main.layoutManager._backgroundGroup.add_child(this._desktop);
         this._restorePosition();
         Main.layoutManager.connectObject('monitors-changed', () => this._restorePosition(), this._desktop);
-        this._desktop.connect('notify::allocation', () => {
+        this._desktop.connectObject('notify::allocation', () => {
             if (!this._grab)
                 this._restorePosition();
-        });
-        this._desktop.connect('button-press-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-press-event', (_actor, event) => {
             if (event.get_button() === Clutter.BUTTON_SECONDARY) {
                 const [x, y] = event.get_coords();
                 Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
@@ -130,22 +131,22 @@ export default class NewsTracker extends Extension {
             this._offset = [x - this._desktop.x, y - this._desktop.y];
             this._grab = global.stage.grab(this._desktop);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('motion-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('motion-event', (_actor, event) => {
             if (!this._grab)
                 return Clutter.EVENT_PROPAGATE;
             const [x, y] = event.get_coords();
             this._move(x - this._offset[0], y - this._offset[1]);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('button-release-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-release-event', (_actor, event) => {
             if (event.get_button() !== 1 || !this._grab)
                 return Clutter.EVENT_PROPAGATE;
             this._savePosition();
             this._grab.dismiss();
             this._grab = null;
             return Clutter.EVENT_STOP;
-        });
+        }, this._widget);
     }
 
     /**
@@ -159,12 +160,12 @@ export default class NewsTracker extends Extension {
         }));
         const menu = this._indicator.menu;
         menu.addAction('Preferences…', () => this.openPreferences());
-        menu.connect('open-state-changed', (_menu, open) => {
+        menu.connectObject('open-state-changed', (_menu, open) => {
             if (open)
                 this._queueImages();
             else
                 this._hidePreview();
-        });
+        }, this._indicator);
         const side = ['left', 'center', 'right'][this._settings.get_uint('panel-position')];
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, side);
         this._addTooltip(this._indicator);
@@ -192,7 +193,7 @@ export default class NewsTracker extends Extension {
             label.hide();
         };
 
-        button.connect('notify::hover', () => {
+        button.connectObject('notify::hover', () => {
             hide();
             if (!button.hover || button.menu.isOpen)
                 return;
@@ -209,13 +210,13 @@ export default class NewsTracker extends Extension {
                 }
                 return GLib.SOURCE_REMOVE;
             });
-        });
-        button.menu.connect('open-state-changed', hide);
-        button.connect('notify::mapped', hide);
-        button.connect('destroy', () => {
+        }, label);
+        button.menu.connectObject('open-state-changed', hide, label);
+        button.connectObject('notify::mapped', hide, label);
+        button.connectObject('destroy', () => {
             hide();
             label.destroy();
-        });
+        }, label);
     }
 
     /**
@@ -318,11 +319,17 @@ export default class NewsTracker extends Extension {
         GLib.Source.remove(this._clock);
         this._scroll.vadjustment.disconnectObject(this._widget);
         this._clearRows();
-        this._settings = this._scroll = null;
         this._removeDisplay();
+        this._stories.destroy();
+        this._scroll.destroy();
+        this._status.destroy();
         this._widget.destroy();
+        this._settings = null;
+        this._scroll = null;
         this._appearance = null;
-        this._widget = this._stories = this._status = null;
+        this._widget = null;
+        this._stories = null;
+        this._status = null;
     }
 
     /**

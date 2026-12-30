@@ -8,6 +8,16 @@ Three independent trackers for GNOME Shell 50. Each starts on the desktop and ca
 | [Weather Tracker](weather-tracker/README.md) | Current conditions, hourly and seven-day forecasts, and US alerts |
 | [News Tracker](news-tracker/README.md) | RSS and Atom headlines with optional previews and thumbnails |
 
+## Screenshots
+
+| Stock Tracker | News Tracker |
+| --- | --- |
+| [![Watchlist with prices, daily changes and after-hours moves](screenshots/stocks.png)](screenshots/stocks.png) | [![Headlines with timestamps and article thumbnails](screenshots/news.png)](screenshots/news.png) |
+
+**Weather Tracker**
+
+[![Current conditions and an hourly forecast with precipitation, humidity and wind](screenshots/weather.png)](screenshots/weather.png)
+
 ## Outbound API calls
 
 **News can automatically contact hosts named in feeds.** All three trackers use GET and leave redirects to libsoup. None checks each redirect destination against an approved host list. The fixed HTTPS addresses below identify initial requests only.

@@ -278,10 +278,10 @@ export default class WeatherTracker extends Extension {
         sources.add_child(this._provider);
         this._credit = new St.Button({label: 'Weather by Open-Meteo ↗', can_focus: true,
             style_class: 'weather-source', style: 'font-size: 0.85em;'});
-        this._credit.connect('clicked', () => {
+        this._credit.connectObject('clicked', () => {
             this._indicator?.menu.close();
             Gio.AppInfo.launch_default_for_uri('https://open-meteo.com/', global.create_app_launch_context(0, -1));
-        });
+        }, this._widget);
         sources.add_child(this._credit);
         this._widget.add_child(sources);
 
@@ -313,10 +313,15 @@ export default class WeatherTracker extends Extension {
         this._grab = null;
         this._indicator?.menu.close(BoxPointer.PopupAnimation.NONE);
         this._widget.get_parent()?.remove_child(this._widget);
+        this._panelIcon?.destroy();
+        this._panelTemp?.destroy();
         this._indicator?.destroy();
-        this._indicator = this._panelTemp = this._panelIcon = null;
+        this._indicator = null;
+        this._panelTemp = null;
+        this._panelIcon = null;
         this._menu?.destroy();
         this._menu = null;
+        this._desktop?.disconnectObject(this._widget);
         this._desktop?.destroy();
         this._desktop = null;
     }
@@ -346,11 +351,11 @@ export default class WeatherTracker extends Extension {
         Main.layoutManager._backgroundGroup.add_child(this._desktop);
         this._restorePosition();
         Main.layoutManager.connectObject('monitors-changed', () => this._restorePosition(), this._desktop);
-        this._desktop.connect('notify::allocation', () => {
+        this._desktop.connectObject('notify::allocation', () => {
             if (!this._grab)
                 this._restorePosition();
-        });
-        this._desktop.connect('button-press-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-press-event', (_actor, event) => {
             if (event.get_button() === Clutter.BUTTON_SECONDARY) {
                 const [x, y] = event.get_coords();
                 Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
@@ -365,22 +370,22 @@ export default class WeatherTracker extends Extension {
             this._offset = [x - this._desktop.x, y - this._desktop.y];
             this._grab = global.stage.grab(this._desktop);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('motion-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('motion-event', (_actor, event) => {
             if (!this._grab)
                 return Clutter.EVENT_PROPAGATE;
             const [x, y] = event.get_coords();
             this._move(x - this._offset[0], y - this._offset[1]);
             return Clutter.EVENT_STOP;
-        });
-        this._desktop.connect('button-release-event', (_actor, event) => {
+        }, this._widget);
+        this._desktop.connectObject('button-release-event', (_actor, event) => {
             if (event.get_button() !== 1 || !this._grab)
                 return Clutter.EVENT_PROPAGATE;
             this._savePosition();
             this._grab.dismiss();
             this._grab = null;
             return Clutter.EVENT_STOP;
-        });
+        }, this._widget);
     }
 
     /**
@@ -423,7 +428,7 @@ export default class WeatherTracker extends Extension {
             label.hide();
         };
 
-        button.connect('notify::hover', () => {
+        button.connectObject('notify::hover', () => {
             hide();
             if (!button.hover || button.menu.isOpen)
                 return;
@@ -440,13 +445,13 @@ export default class WeatherTracker extends Extension {
                 }
                 return GLib.SOURCE_REMOVE;
             });
-        });
-        button.menu.connect('open-state-changed', hide);
-        button.connect('notify::mapped', hide);
-        button.connect('destroy', () => {
+        }, label);
+        button.menu.connectObject('open-state-changed', hide, label);
+        button.connectObject('notify::mapped', hide, label);
+        button.connectObject('destroy', () => {
             hide();
             label.destroy();
-        });
+        }, label);
     }
 
     /**
@@ -550,12 +555,30 @@ export default class WeatherTracker extends Extension {
         this._settings.disconnect(this._changed);
         this._session.abort();
         this._removeDisplay();
+        this._credit.destroy();
+        this._provider.destroy();
+        this._tabBar.destroy();
+        this._status.destroy();
+        this._graphic.destroy();
         this._widget.destroy();
         this._appearance = null;
-        this._widget = this._table = this._status = this._rows = this._selected = null;
-        this._credit = this._provider = this._locations = this._alertScroll = null;
-        this._forecast = this._tabBar = this._tabs = this._scroll = this._alerts = this._graphic = null;
-        this._session = this._settings = null;
+        this._widget = null;
+        this._table = null;
+        this._status = null;
+        this._rows = null;
+        this._selected = null;
+        this._credit = null;
+        this._provider = null;
+        this._locations = null;
+        this._alertScroll = null;
+        this._forecast = null;
+        this._tabBar = null;
+        this._tabs = null;
+        this._scroll = null;
+        this._alerts = null;
+        this._graphic = null;
+        this._session = null;
+        this._settings = null;
     }
 
     /**
