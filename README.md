@@ -4,7 +4,7 @@ Three independent trackers for GNOME Shell 50. Each starts on the desktop and ca
 
 | Extension | What it shows |
 | --- | --- |
-| [Stock Tracker](stock-tracker/README.md) | Watchlist prices, daily changes, and after-hours moves |
+| [Stock Tracker](stock-tracker/README.md) | Watchlist prices, daily changes, and extended-hours moves |
 | [Weather Tracker](weather-tracker/README.md) | Current conditions, hourly and seven-day forecasts, and US alerts |
 | [News Tracker](news-tracker/README.md) | RSS and Atom headlines with optional previews and thumbnails |
 

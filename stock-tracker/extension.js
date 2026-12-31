@@ -22,34 +22,41 @@ function showChange(label, change) {
 }
 
 /**
- * Compares the latest valid post-market minute with the regular close from the same session.
+ * Compares the latest extended-hours minute with the preceding regular close.
  * Keeps the latest minute per symbol across incomplete or delayed responses.
  * @param {?object} chart Yahoo chart result, or null on a failed refresh.
- * @param {object} [row={}] Quote row holding the last usable post-market minute.
+ * @param {object} [row={}] Quote row holding the last usable extended-hours minute.
  * @returns {?number} Percentage change, or null without a matching quote.
  */
-function afterHoursChange(chart, row = {}) {
+function extendedHoursChange(chart, row = {}) {
     const {regularMarketPrice, regularMarketTime, currentTradingPeriod} = chart?.meta ?? {};
-    const post = currentTradingPeriod?.post;
-    const cached = row.post;
-    if (cached && (post ? post.start !== cached.start :
-        Date.now() / 1000 >= cached.end || regularMarketTime >= cached.end))
-        row.post = null;
+    const {pre, regular, post} = currentTradingPeriod ?? {};
+    const now = Date.now() / 1000;
+    const beforeOpen = now >= pre?.start && now < pre.end && now < regular?.start;
+    const session = beforeOpen ? pre : post;
+    const cached = row.extended;
+    if (cached && (session ? session.start !== cached.start :
+        now >= cached.end || regularMarketTime >= cached.end))
+        row.extended = null;
 
     const closes = chart?.indicators?.quote?.[0]?.close;
-    if (post && closes && Number.isFinite(regularMarketPrice) && regularMarketPrice > 0 &&
-        regularMarketTime >= currentTradingPeriod.regular?.start && regularMarketTime <= post.start) {
+    // Yahoo sometimes timestamps the regular close a few seconds into the first post-market bar.
+    // During pre-market the most recent regular quote is still the previous close.
+    const validClose = beforeOpen ? regularMarketTime < pre.start :
+        regularMarketTime >= regular?.start && regularMarketTime < post?.start + 60;
+    if (session && closes && Number.isFinite(regularMarketPrice) && regularMarketPrice > 0 &&
+        validClose) {
         for (let i = (chart.timestamp?.length ?? 0) - 1; i >= 0; i--) {
             const time = chart.timestamp[i];
-            if (time < post.start || time >= post.end || !Number.isFinite(time) ||
+            if (time < session.start || time >= session.end || !Number.isFinite(time) ||
                 !Number.isFinite(closes[i]) || closes[i] <= 0)
                 continue;
-            if (!row.post || time >= row.post.time)
-                row.post = {start: post.start, end: post.end, time, price: closes[i], close: regularMarketPrice};
+            if (!row.extended || time >= row.extended.time)
+                row.extended = {start: session.start, end: session.end, time, price: closes[i], close: regularMarketPrice};
             break;
         }
     }
-    return row.post ? (row.post.price / row.post.close - 1) * 100 : null;
+    return row.extended ? (row.extended.price / row.extended.close - 1) * 100 : null;
 }
 
 // Shell can create overlapping instances when several extensions start together.
@@ -363,7 +370,7 @@ export default class StockTracker extends Extension {
         this._quotes.destroy_all_children();
         const symbols = this._settings.get_string('symbols').toUpperCase()
             .split(/[,\s]+/).filter(s => /^[A-Z0-9^][A-Z0-9.=^-]{0,19}$/.test(s));
-        const columns = ['Symbol', 'Price', 'Day', 'After hours', 'Quote time'].map(title => {
+        const columns = ['Symbol', 'Price', 'Day', 'Extended hours', 'Quote time'].map(title => {
             const column = new St.BoxLayout({
                 orientation: Clutter.Orientation.VERTICAL,
                 style: 'spacing: 9px;',
@@ -373,7 +380,7 @@ export default class StockTracker extends Extension {
             return column;
         });
         this._rows = [...new Set(symbols)].slice(0, 12).map(symbol => {
-            const [, priceLabel, changeLabel, afterHoursLabel, timeLabel] = columns.map((column, index) => {
+            const [, priceLabel, changeLabel, extendedHoursLabel, timeLabel] = columns.map((column, index) => {
                 const cell = new St.Label({
                     text: index === 0 ? symbol : '—',
                     x_align: index === 0 ? Clutter.ActorAlign.START : Clutter.ActorAlign.END,
@@ -381,7 +388,7 @@ export default class StockTracker extends Extension {
                 column.add_child(cell);
                 return cell;
             });
-            return {symbol, priceLabel, changeLabel, afterHoursLabel, timeLabel};
+            return {symbol, priceLabel, changeLabel, extendedHoursLabel, timeLabel};
         });
         this._quotes.visible = this._rows.length > 0;
         this._status.text = 'Add symbols in Preferences';
@@ -416,7 +423,7 @@ export default class StockTracker extends Extension {
     }
 
     /**
-     * Fetches one chart and updates the regular and after-hours columns unless the batch was
+     * Fetches one chart and updates the regular and extended-hours columns unless the batch was
      * cancelled.
      * @param {object} row The symbol and its table labels.
      * @param {Gio.Cancellable} request Cancellation token shared by the batch.
@@ -441,14 +448,14 @@ export default class StockTracker extends Extension {
             const time = GLib.DateTime.new_from_unix_local(regularMarketTime).format('%b %d %H:%M');
             row.priceLabel.text = `${price.toFixed(2)} ${currency}`;
             showChange(row.changeLabel, change);
-            showChange(row.afterHoursLabel, afterHoursChange(chart, row));
+            showChange(row.extendedHoursLabel, extendedHoursChange(chart, row));
             row.timeLabel.text = time;
         } catch {
             if (request.is_cancelled())
                 return;
             row.priceLabel.text = 'Unavailable';
             showChange(row.changeLabel, null);
-            showChange(row.afterHoursLabel, afterHoursChange(null, row));
+            showChange(row.extendedHoursLabel, extendedHoursChange(null, row));
             row.timeLabel.text = '—';
         }
     }
