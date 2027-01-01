@@ -51,6 +51,10 @@ Run `./install.sh` without arguments to install all three. The script uses `glib
 
 Sign out and back in, then enable new trackers in **Extensions**. Right-click a desktop widget to open **Preferences**. Turn on **Show in top panel** to move it there. Turn it off to return to the saved desktop position.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) to report a bug, suggest a feature, test a tracker, or open your first pull request.
+
 ## Roadmap
 
 - [ ] **Resizable desktop widgets** — Let users drag edges and corners to resize News, Weather, and Stock Tracker. Show resize cursors, enforce minimum dimensions, remember each widget’s size across sessions, and restore the default size by double-clicking a corner. Keep panel mode unchanged.
