@@ -41,6 +41,22 @@ Update this table when changing requests in [Stock](stock-tracker/extension.js),
 
 ## Install or update
 
+To install all three trackers directly from GitHub, run this as your regular user. It runs the latest installer from `main` and replaces existing copies of the trackers for your account.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/stxlogic/gnome-extensions/main/install.sh | bash
+```
+
+To install only Weather, pass its directory name after `bash -s --`. You can list multiple trackers separated by spaces.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/stxlogic/gnome-extensions/main/install.sh | bash -s -- weather-tracker
+```
+
+The GitHub installer uses Bash, curl, tar, gzip, `glib-compile-schemas` and `gnome-extensions`. It removes the temporary source files and ZIPs when it exits.
+
+### From a local checkout
+
 From the repository root, run the installer with the directory names you want. For example, to install Weather and News together, run
 
 ```sh
@@ -48,6 +64,8 @@ From the repository root, run the installer with the directory names you want. F
 ```
 
 Run `./install.sh` without arguments to install all three. The script uses `glib-compile-schemas` and `gnome-extensions` to validate settings, rebuild each ZIP, and replace the installed copy for your user.
+
+Git ignores the generated ZIPs. You can rebuild them from source at any time.
 
 Sign out and back in, then enable new trackers in **Extensions**. Right-click a desktop widget to open **Preferences**. Turn on **Show in top panel** to move it there. Turn it off to return to the saved desktop position.
 

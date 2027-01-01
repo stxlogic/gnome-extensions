@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd -- "$(dirname -- "$0")"
 if (( $# == 0 )); then
     set -- stock-tracker weather-tracker news-tracker
 fi
@@ -12,6 +11,18 @@ for extension in "$@"; do
         *) echo "Usage: ./install.sh [stock-tracker] [weather-tracker] [news-tracker]" >&2; exit 2 ;;
     esac
 done
+
+if [[ -n ${BASH_SOURCE[0]:-} ]]; then
+    cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+else
+    # Piped through bash, so the extension sources aren't beside the script.
+    workdir=$(mktemp -d)
+    [[ $workdir == /* ]] || workdir="$PWD/$workdir"
+    trap 'rm -rf -- "$workdir"' EXIT
+    curl -fsSL https://github.com/stxlogic/gnome-extensions/archive/refs/heads/main.tar.gz -o "$workdir/source.tar.gz"
+    tar -xzf "$workdir/source.tar.gz" -C "$workdir" --strip-components=1
+    cd -- "$workdir"
+fi
 
 for extension in "$@"; do
     (

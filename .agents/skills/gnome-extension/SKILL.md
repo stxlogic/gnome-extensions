@@ -43,7 +43,7 @@ Every new extension follows the shared Stock Tracker, Weather Tracker and News T
 
 - Add the slug to the root `install.sh` default list, accepted names and usage text. Include each extra runtime module and bundled icon via `--extra-source` in both installer and README build commands. Document `./install.sh <slug>` and the no-argument install for all extensions.
 - Link each tracker from the root README. Include a per-extension README covering both modes, installation, registration, enabling, settings, troubleshooting, removal and rebuilding. Document signing out and back in after installing changed code.
-- Run available project checks. From the extension directory run `glib-compile-schemas --strict --dry-run schemas` when schemas exist, then `gnome-extensions pack --force .` with the same extra sources as the installer. Include the rebuilt `<uuid>.shell-extension.zip` and verify its contents.
+- Run available project checks. From the extension directory run `glib-compile-schemas --strict --dry-run schemas` when schemas exist, then `gnome-extensions pack --force .` with the same extra sources as the installer. Verify the contents of the rebuilt `<uuid>.shell-extension.zip`. Keep generated ZIPs out of Git.
 - Run `shexli` on each rebuilt upload ZIP. Use a virtual environment outside the extension directory. From the extension directory, run the following in Bash.
 
   ```bash

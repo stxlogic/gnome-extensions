@@ -14,7 +14,7 @@ From the repository root, run `./install.sh stock-tracker` to build and install 
 
 ### Manual ZIP installation
 
-Open a terminal in the `stock-tracker` directory and run the following command. If you already installed the ZIP, skip to the registration step.
+Build the ZIP using the instructions below or use an existing package. Run this command from the directory containing the ZIP. If you already installed the ZIP, skip to the registration step.
 
 ```sh
 gnome-extensions install ./stock-tracker@stxlogic.com.shell-extension.zip

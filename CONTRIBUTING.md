@@ -65,12 +65,11 @@ shexli weather-tracker/weather-tracker@stxlogic.com.shell-extension.zip
 
 ### 4. Review and push your branch
 
-Check which files changed. Stage only files related to your change, including the affected tracker's rebuilt ZIP for runtime changes. Adjust these example paths and the commit message to match your work.
+Check which files changed. Stage only files related to your change. Leave generated ZIPs out of commits. Adjust these example paths and the commit message to match your work.
 
 ```sh
 git status --short
 git add weather-tracker/extension.js weather-tracker/test-weather.mjs
-git add weather-tracker/weather-tracker@stxlogic.com.shell-extension.zip
 git diff --cached
 git diff --cached --check
 git commit -m "Keep the last valid humidity reading during partial updates"

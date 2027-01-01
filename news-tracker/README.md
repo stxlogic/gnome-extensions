@@ -8,7 +8,7 @@ The widget and panel menu follow GNOME’s light or dark appearance.
 
 ## Install and enable
 
-From the repository root, run `./install.sh news-tracker` to build and install or update News Tracker, or `./install.sh` for all three widgets. Alternatively, install the packaged ZIP from this directory.
+From the repository root, run `./install.sh news-tracker` to build and install or update News Tracker, or `./install.sh` for all three widgets. If you already have a ZIP, run this command from the directory containing it.
 
 ```sh
 gnome-extensions install ./news-tracker@stxlogic.com.shell-extension.zip
