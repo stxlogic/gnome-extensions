@@ -2,7 +2,7 @@
 
 In Preferences, enable **Show in top panel** and choose **Panel position** (Left, Center, or Right, the default). Click the panel item to open the widget and Preferences. Turning panel mode off restores the saved desktop position.
 
-Click a headline to expand its summary and publication time below the title. Click again to collapse it or select another headline to switch stories. Choose **Open article** to read in your default browser. Headlines open directly when summaries are disabled or no preview is available. Drag the News heading to move the widget. It remembers the last monitor and position and falls back to the primary display while the saved monitor is disconnected.
+Click a headline to expand its summary and publication time below the title. Click again to collapse it or select another headline to switch stories. Choose **Open article** to read in your default browser. If the feed has no usable summary, clicking the headline shows **Unavailable** without a link. Other headlines open directly when summaries are disabled. Drag the News heading to move the widget. It remembers the last monitor and position and falls back to the primary display while the saved monitor is disconnected.
 
 The widget and panel menu follow GNOME’s light or dark appearance.
 
@@ -43,12 +43,12 @@ If the extension is missing, sign out and back in and check the Shell version. F
 
 ## Rebuild and update
 
-The GJS worker uses Soup for downloads, GdkPixbuf for thumbnails and the bundled [sax-js 1.6.1](https://github.com/isaacs/sax-js) parser ([Blue Oak license](https://blueoakcouncil.org/license/1.0.0)). Only the module wrapper was adapted for GJS. Parsing and image decoding run outside the Shell UI thread.
+The GJS worker uses Soup for downloads, GdkPixbuf for thumbnails and the bundled [sax-js 1.6.1](https://github.com/isaacs/sax-js) parser ([Blue Oak license](https://blueoakcouncil.org/license/1.0.0)). Only the sax-js module wrapper was adapted for GJS. The worker parses HTML previews with [htmlparser2 10.1.0 and entities 7.0.1](htmlparser.js), bundled as a readable ES module with their license notices. Parsing and image decoding run outside the Shell UI thread.
 
 ```sh
 gjs -m test-reader.js
 glib-compile-schemas --strict --dry-run schemas
-gnome-extensions pack --force --extra-source=LICENSE --extra-source=reader.js --extra-source=feeds.js --extra-source=sax.js --extra-source=news-symbolic.svg .
+gnome-extensions pack --force --extra-source=LICENSE --extra-source=reader.js --extra-source=feeds.js --extra-source=sax.js --extra-source=htmlparser.js --extra-source=news-symbolic.svg .
 gnome-extensions install --force ./news-tracker@stxlogic.com.shell-extension.zip
 ```
 

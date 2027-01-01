@@ -1,5 +1,6 @@
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
+import {Parser} from './htmlparser.js';
 import {sax} from './sax.js';
 
 /**
@@ -47,19 +48,10 @@ function timestamp(value) {
     return date?.to_unix() ?? null;
 }
 
-/**
- * Decodes named and numeric character references in feed text.
- * @param {string} text Text that may contain HTML entities.
- * @returns {string} Decoded text with unknown named entities preserved.
- */
-function decode(text) {
-    return text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, name) => {
-        if (!name.startsWith('#'))
-            return sax.ENTITIES[name] ?? match;
-        const code = Number(name.slice(1).replace(/^x/i, '0x'));
-        return code && code <= 0x10ffff ? String.fromCodePoint(code) : '�';
-    });
-}
+const ignored = new Set(['style', 'script', 'template', 'noscript', 'head']);
+const blocks = new Set(['address', 'article', 'aside', 'blockquote', 'br', 'div', 'figure',
+    'figcaption', 'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li',
+    'main', 'ol', 'p', 'pre', 'section', 'table', 'td', 'th', 'tr', 'ul']);
 
 /**
  * Extracts a plain-text preview and the first image source from the start of an article.
@@ -68,15 +60,47 @@ function decode(text) {
  */
 function summary(html) {
     let image = '';
-    const text = html.slice(0, 8192).replace(/<!--[\s\S]*?-->|<\/?[a-z][^<>]*>/gi, tag => {
-        if (!image && /^<img\s/i.test(tag)) {
-            const src = tag.match(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-            if (src)
-                image = decode(src[1] ?? src[2] ?? src[3]);
-        }
-        return ' ';
+    let text = '';
+    let hidden = 0;
+    const parser = new Parser({
+        /**
+         * Records visible images and block boundaries.
+         * @param {string} name HTML element name.
+         * @param {object} attrs Decoded attributes.
+         */
+        onopentag(name, attrs) {
+            if (ignored.has(name))
+                hidden++;
+            if (hidden)
+                return;
+            if (blocks.has(name))
+                text += ' ';
+            if (name === 'img')
+                image ||= attrs.src || '';
+        },
+
+        /**
+         * Preserves spacing around inline elements.
+         * @param {string} value Decoded text segment.
+         */
+        ontext(value) {
+            if (!hidden)
+                text += value;
+        },
+
+        /**
+         * Ends hidden sections and separates adjacent blocks.
+         * @param {string} name HTML element name.
+         */
+        onclosetag(name) {
+            if (ignored.has(name))
+                hidden--;
+            if (!hidden && blocks.has(name))
+                text += ' ';
+        },
     });
-    return {image, text: decode(text).replace(/\s+/g, ' ').trim().slice(0, 500)};
+    parser.end(html.slice(0, 8192));
+    return {image, text: text.replace(/\s+/g, ' ').trim().slice(0, 500)};
 }
 
 /**
@@ -170,14 +194,25 @@ export function parse(xml, base) {
             const {title, url} = item;
             if (title && url) {
                 const guid = item.guid || item.id;
-                const preview = summary(item.description || item.summary || item.encoded || item.content || '');
-                let image = webUrl(url, item.image || item.fallback || preview.image);
+                let previewImage = '';
+                let previewText = '';
+                for (const field of [item.description, item.summary, item.encoded, item.content]) {
+                    if (!field)
+                        continue;
+                    const preview = summary(field);
+                    previewImage ||= preview.image;
+                    if (preview.text && !/^comments$/i.test(preview.text)) {
+                        previewText = preview.text;
+                        break;
+                    }
+                }
+                let image = webUrl(url, item.image || item.fallback || previewImage);
                 if (!image && item.publisher && GLib.Uri.parse(url, flags).get_host() === 'news.google.com')
                     image = webUrl(item.publisher, '/favicon.ico');
                 stories.push({title: title.slice(0, 300), url,
                     id: digest(guid ? base + '\0' + guid : url),
                     date: timestamp(item.pubDate || item.published || item.date || item.updated),
-                    summary: preview.text, image});
+                    summary: previewText, image});
             }
             item = null;
         }

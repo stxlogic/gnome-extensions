@@ -12,7 +12,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Shell can create overlapping instances when several extensions start together.
 let activeTracker;
-const ROW_HEIGHT = 84;
+const ROW_HEIGHT = 64;
 
 export default class NewsTracker extends Extension {
     /**
@@ -387,7 +387,7 @@ export default class NewsTracker extends Extension {
      * Expands or collapses a headline and scrolls the preview into view after layout.
      * @param {St.Button} button The headline that owns the preview.
      * @param {string} text Summary and publication time to display.
-     * @param {Function} openArticle Opens the selected article in the default browser.
+     * @param {?Function} openArticle Opens the article, or null for missing content.
      */
     _togglePreview(button, text, openArticle) {
         const collapse = this._expanded === button;
@@ -404,10 +404,12 @@ export default class NewsTracker extends Extension {
         label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
         label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         details.add_child(label);
-        const link = new St.Button({label: 'Open article', can_focus: true,
-            x_align: Clutter.ActorAlign.START, style_class: 'news-source', style: 'font-weight: bold;'});
-        link.connect('clicked', openArticle);
-        details.add_child(link);
+        if (openArticle) {
+            const link = new St.Button({label: 'Open article', can_focus: true,
+                x_align: Clutter.ActorAlign.START, style_class: 'news-source', style: 'font-weight: bold;'});
+            link.connect('clicked', openArticle);
+            details.add_child(link);
+        }
         this._stories.insert_child_above(details, button);
         this._expanded = button;
         this._preview = details;
@@ -518,7 +520,8 @@ export default class NewsTracker extends Extension {
         const delta = anchor ? offset - anchor.button.y : 0;
         this._clearRows();
         for (const story of stories) {
-            const box = new St.BoxLayout({style_class: 'news-row', style: 'spacing: 14px; padding-right: 10px;'});
+            const box = new St.BoxLayout({style_class: 'news-row', x_expand: true,
+                style: 'spacing: 14px; padding-right: 10px;'});
             const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL,
                 x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             const source = new St.Label({style_class: 'news-source', style: 'font-size: 0.85em; font-weight: bold;'});
@@ -539,7 +542,9 @@ export default class NewsTracker extends Extension {
 
             const text = [story.summary, story.date && new Date(story.date * 1000).toLocaleString()]
                 .filter(Boolean).join('\n\n');
-            if (text && this._settings.get_boolean('summaries'))
+            if (!story.summary)
+                button.connect('clicked', () => this._togglePreview(button, 'Unavailable', null));
+            else if (this._settings.get_boolean('summaries'))
                 button.connect('clicked', () => this._togglePreview(button, text, openArticle));
             else
                 button.connect('clicked', openArticle);

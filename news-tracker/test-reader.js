@@ -73,4 +73,22 @@ const [local] = parse(`<feed><entry><title>X</title><link href="/news"/>
 equal(local.url, 'http://localhost/news');
 equal(local.image, 'https://cdn.example.org/thumb');
 equal(local.summary, 'Text');
+
+const [formatted] = parse(`<rss><channel><item><title>Test</title><link>/article</link>
+    <description><![CDATA[<style>div {color:red}</style><p>Read <b>this</b>.</p>
+    <script>alert('hidden')</script><p>Next<br>line&nbsp;&amp; more.</p><img alt="a > b" src="/pic?a=1&amp;b=2">]]></description>
+    </item></channel></rss>`, base);
+equal(formatted.summary, 'Read this. Next line & more.');
+equal(formatted.image, 'https://example.org/pic?a=1&b=2');
+
+
+const comments = '<description><![CDATA[<a href="/discussion">Comments</a>]]></description>';
+const [discussion, fallbackStory, ordinary] = parse(`<rss><channel>
+    <item><title>One</title><link>/one</link>${comments}</item>
+    <item><title>Two</title><link>/two</link>${comments}<content>Actual story</content></item>
+    <item><title>Three</title><link>/three</link><description>Comments on the plan</description></item>
+</channel></rss>`, base);
+equal(discussion.summary, '');
+equal(fallbackStory.summary, 'Actual story');
+equal(ordinary.summary, 'Comments on the plan');
 print('Reader checks passed');

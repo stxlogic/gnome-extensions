@@ -24,7 +24,7 @@ for extension in "$@"; do
         glib-compile-schemas --strict --dry-run schemas
         extras=()
         if [[ ${extension%/} == news-tracker ]]; then
-            extras=(--extra-source=reader.js --extra-source=feeds.js --extra-source=sax.js --extra-source=news-symbolic.svg)
+            extras=(--extra-source=reader.js --extra-source=feeds.js --extra-source=sax.js --extra-source=htmlparser.js --extra-source=news-symbolic.svg)
         elif [[ ${extension%/} == stock-tracker ]]; then
             extras=(--extra-source=stocks-symbolic.svg)
         fi
